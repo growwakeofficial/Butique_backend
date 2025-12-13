@@ -31,11 +31,11 @@ Complaints beyond 30 days from dispatch are not accepted.`,
 const Partydesign = [
   {
     id: "MGPR1001",
-    image: "/image/party/party1.jpg",   
+    image: "/image/party/party1.jpeg",
     images: [
       "/image/party/party1.jpeg",
       "/image/party/party2.jpeg",
-      "/image/party/party3.jpeg", 
+      "/image/party/party3.jpeg",
     ],
     minPrice: 4999,
     maxPrice: 5499,

@@ -29,9 +29,10 @@ app.use(express.json());
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-// Static images
-app.use("/image", express.static(path.join(__dirname, "image")));
-
+// Static images — choose your path
+app.use("/image", express.static(path.join(__dirname, "image"))); 
+// If images are in frontend public folder, use:
+// app.use("/image", express.static(path.join(__dirname, "../front/public/image")));
 
 // ---------- Data Memory Arrays ----------
 let blouseItems = Array.isArray(blouseDataFile) ? [...blouseDataFile] : [];
@@ -133,33 +134,29 @@ app.get("/api/slippermodel/:id", (req, res) => {
   item ? res.json(item) : res.status(404).json({ message: "Slipper not found" });
 });
 
-// ⭐ WATCH PUBLIC API
+// WATCH
 app.get("/api/watchmodel", (req, res) => res.json(watchItems));
 app.get("/api/watchmodel/:id", (req, res) => {
   const item = watchItems.find((x) => x.id === req.params.id);
   item ? res.json(item) : res.status(404).json({ message: "Watch not found" });
 });
 
-// ---------- ADMIN CRUD ----------
+// ---------- Admin CRUD Routes (Blouse, Handbag, Chudidar, Slipper, Watch) ----------
 
 // Blouse CRUD
 app.post("/api/blousemodel", verifyToken, (req, res) => {
   const obj = req.body;
-  if (!obj || !obj.id)
-    return res.status(400).json({ message: "Blouse object with unique 'id' required" });
-  if (blouseItems.find((x) => x.id === obj.id))
-    return res.status(400).json({ message: "Blouse ID exists" });
+  if (!obj || !obj.id) return res.status(400).json({ message: "Blouse object with unique 'id' required" });
+  if (blouseItems.find((x) => x.id === obj.id)) return res.status(400).json({ message: "Blouse ID exists" });
   blouseItems.push({ ...obj });
   res.status(201).json({ message: "Blouse added", data: obj });
 });
-
 app.put("/api/blousemodel/:id", verifyToken, (req, res) => {
   const index = blouseItems.findIndex((x) => x.id === req.params.id);
   if (index === -1) return res.status(404).json({ message: "Blouse not found" });
   blouseItems[index] = { ...blouseItems[index], ...req.body };
   res.json({ message: "Blouse updated", data: blouseItems[index] });
 });
-
 app.delete("/api/blousemodel/:id", verifyToken, (req, res) => {
   const index = blouseItems.findIndex((x) => x.id === req.params.id);
   if (index === -1) return res.status(404).json({ message: "Blouse not found" });
@@ -171,19 +168,16 @@ app.delete("/api/blousemodel/:id", verifyToken, (req, res) => {
 app.post("/api/handbagdetails", verifyToken, (req, res) => {
   const obj = req.body;
   if (!obj.id) return res.status(400).json({ message: "ID required" });
-  if (handbagItems.find((x) => x.id === obj.id))
-    return res.status(400).json({ message: "ID exists" });
+  if (handbagItems.find((x) => x.id === obj.id)) return res.status(400).json({ message: "ID exists" });
   handbagItems.push({ ...obj });
   res.status(201).json({ message: "Handbag added", data: obj });
 });
-
 app.put("/api/handbagdetails/:id", verifyToken, (req, res) => {
   const index = handbagItems.findIndex((x) => x.id === req.params.id);
   if (index === -1) return res.status(404).json({ message: "Handbag not found" });
   handbagItems[index] = { ...handbagItems[index], ...req.body };
   res.json({ message: "Handbag updated", data: handbagItems[index] });
 });
-
 app.delete("/api/handbagdetails/:id", verifyToken, (req, res) => {
   const index = handbagItems.findIndex((x) => x.id === req.params.id);
   if (index === -1) return res.status(404).json({ message: "Handbag not found" });
@@ -195,19 +189,16 @@ app.delete("/api/handbagdetails/:id", verifyToken, (req, res) => {
 app.post("/api/chudidarmodel", verifyToken, (req, res) => {
   const obj = req.body;
   if (!obj.id) return res.status(400).json({ message: "ID required" });
-  if (chudidarItems.find((x) => x.id === obj.id))
-    return res.status(400).json({ message: "ID exists" });
+  if (chudidarItems.find((x) => x.id === obj.id)) return res.status(400).json({ message: "ID exists" });
   chudidarItems.push({ ...obj });
   res.status(201).json({ message: "Chudidar added", data: obj });
 });
-
 app.put("/api/chudidarmodel/:id", verifyToken, (req, res) => {
   const index = chudidarItems.findIndex((x) => x.id === req.params.id);
   if (index === -1) return res.status(404).json({ message: "Chudidar not found" });
   chudidarItems[index] = { ...chudidarItems[index], ...req.body };
   res.json({ message: "Chudidar updated", data: chudidarItems[index] });
 });
-
 app.delete("/api/chudidarmodel/:id", verifyToken, (req, res) => {
   const index = chudidarItems.findIndex((x) => x.id === req.params.id);
   if (index === -1) return res.status(404).json({ message: "Chudidar not found" });
@@ -219,19 +210,16 @@ app.delete("/api/chudidarmodel/:id", verifyToken, (req, res) => {
 app.post("/api/slippermodel", verifyToken, (req, res) => {
   const obj = req.body;
   if (!obj.id) return res.status(400).json({ message: "ID required" });
-  if (slipperItems.find((x) => x.id === obj.id))
-    return res.status(400).json({ message: "ID exists" });
+  if (slipperItems.find((x) => x.id === obj.id)) return res.status(400).json({ message: "ID exists" });
   slipperItems.push({ ...obj });
   res.status(201).json({ message: "Slipper added", data: obj });
 });
-
 app.put("/api/slippermodel/:id", verifyToken, (req, res) => {
   const index = slipperItems.findIndex((x) => x.id === req.params.id);
   if (index === -1) return res.status(404).json({ message: "Slipper not found" });
   slipperItems[index] = { ...slipperItems[index], ...req.body };
   res.json({ message: "Slipper updated", data: slipperItems[index] });
 });
-
 app.delete("/api/slippermodel/:id", verifyToken, (req, res) => {
   const index = slipperItems.findIndex((x) => x.id === req.params.id);
   if (index === -1) return res.status(404).json({ message: "Slipper not found" });
@@ -242,33 +230,23 @@ app.delete("/api/slippermodel/:id", verifyToken, (req, res) => {
 // WATCH CRUD
 app.post("/api/watchmodel", verifyToken, (req, res) => {
   const obj = req.body;
-  if (!obj.id)
-    return res.status(400).json({ message: "Watch object with unique 'id' required" });
-  if (watchItems.find((x) => x.id === obj.id))
-    return res.status(400).json({ message: "Watch ID already exists" });
-
+  if (!obj.id) return res.status(400).json({ message: "Watch object with unique 'id' required" });
+  if (watchItems.find((x) => x.id === obj.id)) return res.status(400).json({ message: "Watch ID already exists" });
   watchItems.push({ ...obj });
   res.status(201).json({ message: "Watch added successfully", data: obj });
 });
-
 app.put("/api/watchmodel/:id", verifyToken, (req, res) => {
   const index = watchItems.findIndex((x) => x.id === req.params.id);
-  if (index === -1)
-    return res.status(404).json({ message: "Watch not found" });
-
+  if (index === -1) return res.status(404).json({ message: "Watch not found" });
   watchItems[index] = { ...watchItems[index], ...req.body };
   res.json({ message: "Watch updated", data: watchItems[index] });
 });
-
 app.delete("/api/watchmodel/:id", verifyToken, (req, res) => {
   const index = watchItems.findIndex((x) => x.id === req.params.id);
-  if (index === -1)
-    return res.status(404).json({ message: "Watch not found" });
-
+  if (index === -1) return res.status(404).json({ message: "Watch not found" });
   const deleted = watchItems.splice(index, 1)[0];
   res.json({ message: "Watch deleted", data: deleted });
 });
-
 
 // ======================================================
 // ⭐⭐⭐ RAZORPAY STARTS HERE (Option B: Order + Verify) ⭐⭐⭐
@@ -317,11 +295,6 @@ app.post("/api/razorpay/verify", (req, res) => {
     res.status(400).json({ success: false, message: "Invalid Signature" });
   }
 });
-
-// ======================================================
-// ⭐⭐⭐ RAZORPAY END ⭐⭐⭐
-// ======================================================
-
 
 // ---------- Default Route ----------
 app.get("/", (req, res) => res.send("API is running successfully ✅"));
